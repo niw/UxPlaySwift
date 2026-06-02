@@ -36,7 +36,9 @@ typedef struct dnssd_s dnssd_t;
 DNSSD_API dnssd_t *dnssd_init(const char *name, int name_len, const char *hw_addr, int hw_addr_len, int *error, unsigned char pin_pw);
 
 DNSSD_API int dnssd_register_raop(dnssd_t *dnssd, unsigned short port);
+DNSSD_API int dnssd_register_raop_iface(dnssd_t *dnssd, unsigned short port, uint32_t iface);
 DNSSD_API int dnssd_register_airplay(dnssd_t *dnssd, unsigned short port);
+DNSSD_API int dnssd_register_airplay_iface(dnssd_t *dnssd, unsigned short port, uint32_t iface);
 
 DNSSD_API void dnssd_unregister_raop(dnssd_t *dnssd);
 DNSSD_API void dnssd_unregister_airplay(dnssd_t *dnssd);

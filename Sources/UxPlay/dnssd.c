@@ -286,6 +286,12 @@ dnssd_destroy(dnssd_t *dnssd)
 int
 dnssd_register_raop(dnssd_t *dnssd, unsigned short port)
 {
+    return dnssd_register_raop_iface(dnssd, port, 0);
+}
+
+int
+dnssd_register_raop_iface(dnssd_t *dnssd, unsigned short port, uint32_t iface)
+{
     char servname[MAX_SERVNAME];
 
     char features[22] = {0};
@@ -345,7 +351,7 @@ dnssd_register_raop(dnssd_t *dnssd, unsigned short port)
     strncat(servname, dnssd->name, sizeof(servname)-strlen(servname)-1);
 
     /* Register the service */
-    DNSServiceErrorType retval = dnssd->DNSServiceRegister(&dnssd->raop_service, 0, 0,
+    DNSServiceErrorType retval = dnssd->DNSServiceRegister(&dnssd->raop_service, 0, iface,
                                                           servname, "_raop._tcp",
                                                           NULL, NULL,
                                                           htons(port),
@@ -358,6 +364,12 @@ dnssd_register_raop(dnssd_t *dnssd, unsigned short port)
 
 int
 dnssd_register_airplay(dnssd_t *dnssd, unsigned short port)
+{
+    return dnssd_register_airplay_iface(dnssd, port, 0);
+}
+
+int
+dnssd_register_airplay_iface(dnssd_t *dnssd, unsigned short port, uint32_t iface)
 {
     char device_id[3 * MAX_HWADDR_LEN];
     char features[22] = {0};
@@ -398,7 +410,7 @@ dnssd_register_airplay(dnssd_t *dnssd, unsigned short port)
     dnssd->TXTRecordSetValue(&dnssd->airplay_record, "vv", strlen(AIRPLAY_VV), AIRPLAY_VV);
 
     /* Register the service */
-    DNSServiceErrorType retval = dnssd->DNSServiceRegister(&dnssd->airplay_service, 0, 0,
+    DNSServiceErrorType retval = dnssd->DNSServiceRegister(&dnssd->airplay_service, 0, iface,
                                                            dnssd->name, "_airplay._tcp",
                                                            NULL, NULL,
                                                            htons(port),
