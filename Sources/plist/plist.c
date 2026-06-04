@@ -10,7 +10,8 @@
 #include <stdlib.h>
 #include <string.h>
 
-static CFStringRef cf_string_from_utf8(const char *s) {
+static CFStringRef cf_string_from_utf8(const char *s)
+{
     if (!s) {
         return CFStringCreateWithCString(kCFAllocatorDefault, "", kCFStringEncodingUTF8);
     }
@@ -21,7 +22,8 @@ static CFStringRef cf_string_from_utf8(const char *s) {
     return r;
 }
 
-static char *copy_utf8_from_cfstring(CFStringRef s) {
+static char *copy_utf8_from_cfstring(CFStringRef s)
+{
     if (!s) {
         return NULL;
     }
@@ -38,51 +40,61 @@ static char *copy_utf8_from_cfstring(CFStringRef s) {
     return buf;
 }
 
-plist_t plist_new_dict(void) {
+plist_t plist_new_dict(void)
+{
     return (plist_t)CFDictionaryCreateMutable(kCFAllocatorDefault, 0, &kCFTypeDictionaryKeyCallBacks, &kCFTypeDictionaryValueCallBacks);
 }
 
-plist_t plist_new_array(void) {
+plist_t plist_new_array(void)
+{
     return (plist_t)CFArrayCreateMutable(kCFAllocatorDefault, 0, &kCFTypeArrayCallBacks);
 }
 
-plist_t plist_new_string(const char *val) {
+plist_t plist_new_string(const char *val)
+{
     return (plist_t)cf_string_from_utf8(val ? val : "");
 }
 
-plist_t plist_new_bool(uint8_t val) {
+plist_t plist_new_bool(uint8_t val)
+{
     CFBooleanRef b = val ? kCFBooleanTrue : kCFBooleanFalse;
     CFRetain(b);
     return (plist_t)b;
 }
 
-plist_t plist_new_uint(uint64_t val) {
+plist_t plist_new_uint(uint64_t val)
+{
     int64_t s = (int64_t)val;
     return (plist_t)CFNumberCreate(kCFAllocatorDefault, kCFNumberSInt64Type, &s);
 }
 
-plist_t plist_new_real(double val) {
+plist_t plist_new_real(double val)
+{
     return (plist_t)CFNumberCreate(kCFAllocatorDefault, kCFNumberDoubleType, &val);
 }
 
-plist_t plist_new_data(const char *val, uint64_t length) {
+plist_t plist_new_data(const char *val, uint64_t length)
+{
     return (plist_t)CFDataCreate(kCFAllocatorDefault, (const UInt8 *)val, (CFIndex)length);
 }
 
-void plist_free(plist_t plist) {
+void plist_free(plist_t plist)
+{
     if (plist) {
         CFRelease((CFTypeRef)plist);
     }
 }
 
-uint32_t plist_array_get_size(plist_t node) {
+uint32_t plist_array_get_size(plist_t node)
+{
     if (!node || CFGetTypeID((CFTypeRef)node) != CFArrayGetTypeID()) {
         return 0;
     }
     return (uint32_t)CFArrayGetCount((CFArrayRef)node);
 }
 
-plist_t plist_array_get_item(plist_t node, uint32_t n) {
+plist_t plist_array_get_item(plist_t node, uint32_t n)
+{
     if (!node || CFGetTypeID((CFTypeRef)node) != CFArrayGetTypeID()) {
         return NULL;
     }
@@ -93,7 +105,8 @@ plist_t plist_array_get_item(plist_t node, uint32_t n) {
     return (plist_t)CFArrayGetValueAtIndex(a, (CFIndex)n);
 }
 
-void plist_array_append_item(plist_t node, plist_t item) {
+void plist_array_append_item(plist_t node, plist_t item)
+{
     if (!node || !item || CFGetTypeID((CFTypeRef)node) != CFArrayGetTypeID()) {
         if (item) {
             CFRelease((CFTypeRef)item);
@@ -104,7 +117,8 @@ void plist_array_append_item(plist_t node, plist_t item) {
     CFRelease((CFTypeRef)item);
 }
 
-plist_t plist_dict_get_item(plist_t node, const char *key) {
+plist_t plist_dict_get_item(plist_t node, const char *key)
+{
     if (!node || !key || CFGetTypeID((CFTypeRef)node) != CFDictionaryGetTypeID()) {
         return NULL;
     }
@@ -117,7 +131,8 @@ plist_t plist_dict_get_item(plist_t node, const char *key) {
     return (plist_t)v;
 }
 
-void plist_dict_set_item(plist_t node, const char *key, plist_t item) {
+void plist_dict_set_item(plist_t node, const char *key, plist_t item)
+{
     if (!node || !key || !item || CFGetTypeID((CFTypeRef)node) != CFDictionaryGetTypeID()) {
         if (item) {
             CFRelease((CFTypeRef)item);
@@ -134,7 +149,8 @@ void plist_dict_set_item(plist_t node, const char *key, plist_t item) {
     CFRelease((CFTypeRef)item);
 }
 
-plist_type plist_get_node_type(plist_t node) {
+plist_type plist_get_node_type(plist_t node)
+{
     if (!node) {
         return PLIST_NONE;
     }
@@ -163,7 +179,8 @@ plist_type plist_get_node_type(plist_t node) {
     return PLIST_NONE;
 }
 
-void plist_get_string_val(plist_t node, char **val) {
+void plist_get_string_val(plist_t node, char **val)
+{
     if (!val) {
         return;
     }
@@ -174,7 +191,8 @@ void plist_get_string_val(plist_t node, char **val) {
     *val = copy_utf8_from_cfstring((CFStringRef)node);
 }
 
-void plist_get_bool_val(plist_t node, uint8_t *val) {
+void plist_get_bool_val(plist_t node, uint8_t *val)
+{
     if (!val) {
         return;
     }
@@ -184,7 +202,8 @@ void plist_get_bool_val(plist_t node, uint8_t *val) {
     *val = CFBooleanGetValue((CFBooleanRef)node) ? 1 : 0;
 }
 
-void plist_get_uint_val(plist_t node, uint64_t *val) {
+void plist_get_uint_val(plist_t node, uint64_t *val)
+{
     if (!val) {
         return;
     }
@@ -196,7 +215,8 @@ void plist_get_uint_val(plist_t node, uint64_t *val) {
     *val = (uint64_t)s;
 }
 
-void plist_get_real_val(plist_t node, double *val) {
+void plist_get_real_val(plist_t node, double *val)
+{
     if (!val) {
         return;
     }
@@ -206,7 +226,8 @@ void plist_get_real_val(plist_t node, double *val) {
     CFNumberGetValue((CFNumberRef)node, kCFNumberDoubleType, val);
 }
 
-void plist_get_data_val(plist_t node, char **val, uint64_t *length) {
+void plist_get_data_val(plist_t node, char **val, uint64_t *length)
+{
     if (val) {
         *val = NULL;
     }
@@ -231,7 +252,8 @@ void plist_get_data_val(plist_t node, char **val, uint64_t *length) {
     }
 }
 
-const char *plist_get_data_ptr(plist_t node, uint64_t *length) {
+const char *plist_get_data_ptr(plist_t node, uint64_t *length)
+{
     if (length) {
         *length = 0;
     }
@@ -245,7 +267,8 @@ const char *plist_get_data_ptr(plist_t node, uint64_t *length) {
     return (const char *)CFDataGetBytePtr(d);
 }
 
-static plist_err_t serialize(plist_t plist, CFPropertyListFormat format, int null_terminate, char **out, uint32_t *length) {
+static plist_err_t serialize(plist_t plist, CFPropertyListFormat format, int null_terminate, char **out, uint32_t *length)
+{
     if (!plist || !out || !length) {
         return PLIST_ERR_INVALID_ARG;
     }
@@ -275,15 +298,18 @@ static plist_err_t serialize(plist_t plist, CFPropertyListFormat format, int nul
     return PLIST_ERR_SUCCESS;
 }
 
-plist_err_t plist_to_xml(plist_t plist, char **plist_xml, uint32_t *length) {
+plist_err_t plist_to_xml(plist_t plist, char **plist_xml, uint32_t *length)
+{
     return serialize(plist, kCFPropertyListXMLFormat_v1_0, 1, plist_xml, length);
 }
 
-plist_err_t plist_to_bin(plist_t plist, char **plist_bin, uint32_t *length) {
+plist_err_t plist_to_bin(plist_t plist, char **plist_bin, uint32_t *length)
+{
     return serialize(plist, kCFPropertyListBinaryFormat_v1_0, 0, plist_bin, length);
 }
 
-plist_err_t plist_from_bin(const char *plist_bin, uint32_t length, plist_t *plist) {
+plist_err_t plist_from_bin(const char *plist_bin, uint32_t length, plist_t *plist)
+{
     if (!plist) {
         return PLIST_ERR_INVALID_ARG;
     }
@@ -308,7 +334,8 @@ plist_err_t plist_from_bin(const char *plist_bin, uint32_t length, plist_t *plis
     return PLIST_ERR_SUCCESS;
 }
 
-void plist_mem_free(void *ptr) {
+void plist_mem_free(void *ptr)
+{
     if (ptr) {
         free(ptr);
     }
